@@ -1,0 +1,27 @@
+name: Latch
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.0.0
+targets:
+  Latch:
+    type: application
+    platform: iOS
+    sources: [Latch]
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    info:
+      path: Latch/Info.plist
+      properties:
+        NFCReaderUsageDescription: Latch scans your tag to block and unblock apps.
+        UILaunchScreen: {}
+    entitlements:
+      path: Latch/Latch.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.developer.nfc.readersession.formats: [TAG]

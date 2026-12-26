@@ -1,0 +1,4 @@
+.env
+tags/
+*.xcodeproj
+node_modules/

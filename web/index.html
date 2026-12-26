@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latch</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 30rem; margin: 15vh auto; padding: 0 1rem; text-align: center; }
+  button { font: inherit; padding: .7rem 2rem; border: 0; border-radius: 99px; background: #111; color: #fff; cursor: pointer; }
+</style>
+<h1>Latch</h1>
+<p>Tap the tag to block distracting apps. Tap it again to get them back.</p>
+<button id="buy">Buy a tag</button>
+<p id="error" role="alert"></p>
+<script>
+  const CHECKOUT_URL = "https://YOUR_PROJECT.supabase.co/functions/v1/create_checkout";
+  buy.onclick = async () => {
+    buy.disabled = true;
+    try {
+      const res = await fetch(CHECKOUT_URL, { method: "POST" });
+      if (!res.ok) throw new Error();
+      location.href = (await res.json()).url;
+    } catch {
+      error.textContent = "Checkout is not working right now. Please try again.";
+      buy.disabled = false;
+    }
+  };
+</script>
+</html>

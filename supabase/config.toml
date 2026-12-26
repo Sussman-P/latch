@@ -1,0 +1,11 @@
+project_id = "latch"
+
+[functions.create_checkout]
+verify_jwt = false
+
+[functions.stripe_webhook]
+verify_jwt = false
+
+# checks the user itself
+[functions.delete_account]
+verify_jwt = false
