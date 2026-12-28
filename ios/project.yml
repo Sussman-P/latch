@@ -1,6 +1,6 @@
 name: Latch
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.sussmanp
   deploymentTarget:
     iOS: "17.0"
 packages:
@@ -12,6 +12,11 @@ targets:
     type: application
     platform: iOS
     sources: [Latch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sussmanp.latch
+        DEVELOPMENT_TEAM: WMJ7AWWZN6
+        CODE_SIGN_STYLE: Automatic
     dependencies:
       - package: Supabase
         product: Supabase

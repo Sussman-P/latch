@@ -34,7 +34,7 @@ only stores its hash.
 
 ### 4. iPhone app (needs a Mac, a real iPhone and a paid Apple developer account)
 1. `brew install xcodegen`, then `cd ios && xcodegen`
-2. Fill in `Latch/Config.swift`, change the bundle ID, pick your team in Xcode.
+2. The team and bundle ID live in `project.yml`. Change them there, not in Xcode, then run `xcodegen` again.
 3. Request the Family Controls distribution entitlement from Apple now.
    You can build to your own phone without it, but you cannot ship.
 
