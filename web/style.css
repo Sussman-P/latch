@@ -81,6 +81,10 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .tap .disc { transition: transform .2s; }
 .tap:active .disc { transform: scale(.95); }
 
+.watch { padding-block: 5rem; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: center; }
+.watch img { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: 1.5rem; }
+.watch .lead { margin-top: 1rem; max-width: 27rem; }
+
 .how { padding-block: 5rem; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
 .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; }
 .steps b { display: block; font-size: 3rem; font-weight: 300; line-height: 1; margin-bottom: 1.25rem; font-variant-numeric: lining-nums; }
@@ -125,7 +129,7 @@ footer span { margin-right: auto; }
 .thanks p { max-width: 28rem; }
 
 @media (max-width: 60rem) {
-  .hero, .offer .wrap, .faq { grid-template-columns: 1fr; }
+  .hero, .watch, .offer .wrap, .faq { grid-template-columns: 1fr; }
   .hero { padding-top: 1.5rem; }
   .demo { justify-content: start; }
   .faq { gap: 1.5rem; }
