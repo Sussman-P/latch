@@ -1,28 +1,115 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Latch</title>
-<style>
-  body { font: 18px/1.5 system-ui, sans-serif; max-width: 30rem; margin: 15vh auto; padding: 0 1rem; text-align: center; }
-  button { font: inherit; padding: .7rem 2rem; border: 0; border-radius: 99px; background: #111; color: #fff; cursor: pointer; }
-</style>
-<h1>Latch</h1>
-<p>Tap the tag to block distracting apps. Tap it again to get them back.</p>
-<button id="buy">Buy a tag</button>
-<p id="error" role="alert"></p>
+<title>Latch: tap a tag to block distracting apps</title>
+<meta name="description" content="A small tag and a free iPhone app. Tap to block the apps that pull you in. Tap again to get them back.">
+<meta name="theme-color" content="#e6eeee">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <a class="logo" href="./"><span class="disc"></span>Latch</a>
+  <a href="#buy">Buy a tag</a>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div>
+      <h1>Close your apps with a tap.</h1>
+      <p class="lead soft">Latch is a small tag for your home. Tap your iPhone on it to block the apps that pull you in. They stay shut until you get up and tap it again.</p>
+      <button class="button order">Buy a tag, $29</button>
+      <p class="error" role="alert"></p>
+    </div>
+    <div class="demo">
+      <div class="phone">
+        <p id="state" aria-live="polite">Apps are open</p>
+        <ul class="apps">
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>Photos</li>
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>Video</li>
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8"/></svg></span>News</li>
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0"/></svg></span>Shop</li>
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Games</li>
+          <li class="can-block"><span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></span>Social</li>
+          <li><span><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span>Phone</li>
+          <li><span><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2"/></svg></span>Maps</li>
+          <li><span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Calendar</li>
+        </ul>
+      </div>
+      <button class="tap" id="tap"><span class="disc"></span><span id="tap-label">Tap to block</span></button>
+    </div>
+  </section>
+
+  <section class="how wrap">
+    <h2>Set it up once</h2>
+    <ol class="steps">
+      <li><b>1</b><h3>Pick your apps</h3><p class="soft">Choose what to block. Calls, maps and anything else you leave out keep working.</p></li>
+      <li><b>2</b><h3>Place the tag</h3><p class="soft">Stick it somewhere you have to walk to, like the kitchen or by the front door.</p></li>
+      <li><b>3</b><h3>Tap to latch</h3><p class="soft">Your apps close. To open them again, you go back to the tag.</p></li>
+    </ol>
+  </section>
+
+  <section class="offer" id="buy">
+    <div class="wrap">
+      <div>
+        <h2>One tag. No subscription.</h2>
+        <p>You pay once for the tag. The app is free and comes with everything.</p>
+      </div>
+      <div>
+        <div class="price">$29</div>
+        <button class="button order">Buy a tag</button>
+        <p class="error" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq wrap">
+    <h2>Questions</h2>
+    <div>
+      <details><summary>Which phones does it work with?</summary><p class="soft">Any iPhone that runs iOS 17 or later.</p></details>
+      <details><summary>What if I lose the tag?</summary><p class="soft">The app has 5 emergency unblocks, so you are never locked out of your own phone.</p></details>
+      <details><summary>Does it need the internet?</summary><p class="soft">Only to sign up and add your tag. After that, blocking and unblocking work offline.</p></details>
+      <details><summary>Can I get around it?</summary><p class="soft">Yes, by deleting the app. Latch is there to give you a moment to think, and for most scrolling that is enough.</p></details>
+      <details><summary>What do you know about me?</summary><p class="soft">Your email, your tag, and your order if you bought one here. The apps you choose to block stay on your phone. We never see them.</p></details>
+      <details><summary>Where do you ship?</summary><p class="soft">The United States for now.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap soft">Latch</footer>
+
 <script>
   const CHECKOUT_URL = "https://pdwyumpgvbuhjvckksxb.supabase.co/functions/v1/create_checkout";
-  buy.onclick = async () => {
-    buy.disabled = true;
-    try {
-      const res = await fetch(CHECKOUT_URL, { method: "POST" });
-      if (!res.ok) throw new Error();
-      location.href = (await res.json()).url;
-    } catch {
-      error.textContent = "Checkout is not working right now. Please try again.";
-      buy.disabled = false;
-    }
+  const orders = document.querySelectorAll(".order");
+  const setBusy = (busy) => orders.forEach((b) => (b.disabled = busy));
+
+  orders.forEach((button) => {
+    button.onclick = async () => {
+      const error = button.parentElement.querySelector(".error");
+      error.textContent = "";
+      setBusy(true);
+      try {
+        const res = await fetch(CHECKOUT_URL, { method: "POST" });
+        if (!res.ok) throw new Error();
+        location.href = (await res.json()).url;
+      } catch {
+        error.textContent = "Checkout is not working right now. Please try again.";
+        setBusy(false);
+      }
+    };
+  });
+  // Coming back from Stripe with the back button
+  addEventListener("pageshow", () => setBusy(false));
+
+  document.getElementById("tap").onclick = () => {
+    const latched = document.body.classList.toggle("latched");
+    document.getElementById("state").textContent = latched ? "Apps are blocked" : "Apps are open";
+    document.getElementById("tap-label").textContent = latched ? "Tap to unblock" : "Tap to block";
+    document.querySelector("meta[name=theme-color]").content = latched ? "#0f2a30" : "#e6eeee";
   };
 </script>
+</body>
 </html>

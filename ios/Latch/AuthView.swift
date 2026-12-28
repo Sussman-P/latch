@@ -8,42 +8,80 @@ struct AuthView: View {
     @State private var codeSent = false
     @State private var busy = false
     @State private var message = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
-        Form {
-            Section(codeSent ? "Enter the code we emailed you" : "Sign up or log in") {
-                if codeSent {
-                    TextField("Code", text: $code)
-                        .keyboardType(.numberPad)
-                        .textContentType(.oneTimeCode)
-                } else {
-                    TextField("Email", text: $email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                TagDisc(latched: codeSent, size: 72)
+                    .padding(.leading, 10)
+                    .padding(.top, 48)
+                    .padding(.bottom, 20)
+
+                Text(codeSent ? "Check your email" : "Welcome to Latch")
+                    .font(.largeTitle.weight(.semibold))
+                Text(codeSent ? "We sent a code to \(address)." : "Enter your email to sign up or log in. No password needed.")
+                    .opacity(0.75)
+
+                Group {
+                    if codeSent {
+                        TextField("Code", text: $code, prompt: prompt("Code"))
+                            .keyboardType(.numberPad)
+                            .textContentType(.oneTimeCode)
+                    } else {
+                        TextField("Email", text: $email, prompt: prompt("Email"))
+                            .keyboardType(.emailAddress)
+                            .textContentType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
                 }
+                .focused($focused)
+                .font(.title3)
+                .padding(.horizontal, 20)
+                .frame(minHeight: 56)
+                .background(.white, in: RoundedRectangle(cornerRadius: 18))
+
+                if !message.isEmpty {
+                    Text(message).foregroundStyle(Theme.alert)
+                }
+
                 Button(codeSent ? "Continue" : "Send code") { Task { await submit() } }
+                    .buttonStyle(PrimaryButton())
                     .disabled(busy || (codeSent ? code.isEmpty : !email.contains("@")))
+
                 if codeSent {
-                    Button("Use a different email") { codeSent = false; code = ""; message = "" }
+                    Button("Use a different email") {
+                        withAnimation { codeSent = false }
+                        code = ""
+                        message = ""
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
-            if !message.isEmpty { Text(message).foregroundStyle(.red) }
+            .padding(.horizontal, 24)
         }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private var address: String { email.trimmingCharacters(in: .whitespaces) }
+
+    private func prompt(_ text: String) -> Text {
+        Text(text).foregroundStyle(Theme.ink.opacity(0.6))
     }
 
     private func submit() async {
         busy = true
         defer { busy = false }
         message = ""
-        let address = email.trimmingCharacters(in: .whitespaces)
         do {
             if codeSent {
-                try await supabase.auth.verifyOTP(email: address, token: code, type: .email)
+                try await supabase.auth.verifyOTP(
+                    email: address, token: code.trimmingCharacters(in: .whitespaces), type: .email)
             } else {
                 try await supabase.auth.signInWithOTP(email: address)
-                codeSent = true
+                withAnimation { codeSent = true }
+                focused = true
             }
         } catch {
             message = error.localizedDescription

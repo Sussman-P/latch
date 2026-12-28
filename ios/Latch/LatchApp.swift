@@ -17,6 +17,11 @@ struct LatchApp: App {
                     AuthView()
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(blocker.isBlocking ? Theme.mist : Theme.ink)
+            .tint(blocker.isBlocking ? Theme.mist : Theme.ink)
+            .background((blocker.isBlocking ? Theme.ink : Theme.mist).ignoresSafeArea())
+            .preferredColorScheme(blocker.isBlocking ? .dark : .light)
             .environment(account)
             .environment(blocker)
             .task { await account.watch() }

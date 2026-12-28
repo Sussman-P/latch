@@ -7,17 +7,38 @@ struct ClaimView: View {
     @State private var message = ""
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Add your tag").font(.title.bold())
-            Button("Scan tag") {
-                scanner.scan { token in Task { await claim(token) } }
+        VStack(spacing: 16) {
+            Spacer()
+            TagDisc(latched: false, size: 180)
+                .padding(.bottom, 28)
+            Text("Add your tag")
+                .font(.largeTitle.weight(.semibold))
+            Text("Hold the top of your iPhone against it. You only do this once.")
+                .multilineTextAlignment(.center)
+                .opacity(0.75)
+            if !message.isEmpty {
+                Text(message)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.alert)
             }
-            .buttonStyle(.borderedProminent)
+            Spacer()
+            Button("Scan tag", action: scan)
+                .buttonStyle(PrimaryButton())
             Link("I need a tag", destination: storeURL)
-            Text(message).foregroundStyle(.red)
+                .fontWeight(.semibold)
+                .frame(minHeight: 44)
             Button("Sign out") { Task { try? await supabase.auth.signOut() } }
+                .frame(minHeight: 44)
         }
-        .padding()
+        .padding(24)
+    }
+
+    private func scan() {
+        guard TagScanner.available else {
+            message = "This device cannot scan tags."
+            return
+        }
+        scanner.scan { token in Task { await claim(token) } }
     }
 
     private func claim(_ token: String) async {

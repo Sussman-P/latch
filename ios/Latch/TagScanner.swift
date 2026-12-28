@@ -2,11 +2,13 @@ import CoreNFC
 
 // Reads latch://t/<token> from a tag
 final class TagScanner: NSObject, NFCNDEFReaderSessionDelegate {
+    static var available: Bool { NFCNDEFReaderSession.readingAvailable }
+
     private var session: NFCNDEFReaderSession?
     private var onToken: (@MainActor (String) -> Void)?
 
     func scan(_ onToken: @escaping @MainActor (String) -> Void) {
-        guard NFCNDEFReaderSession.readingAvailable else { return }
+        guard Self.available else { return }
         self.onToken = onToken
         session = NFCNDEFReaderSession(delegate: self, queue: .main, invalidateAfterFirstRead: true)
         session?.alertMessage = "Hold your iPhone near the tag."
