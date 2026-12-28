@@ -3,6 +3,7 @@ import Supabase
 
 // Sign up and log in are the same flow: email, then a code
 struct AuthView: View {
+    @Environment(Account.self) private var account
     @State private var email = ""
     @State private var code = ""
     @State private var codeSent = false
@@ -58,6 +59,10 @@ struct AuthView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
+
+                #if DEBUG
+                SandboxButton()
+                #endif
             }
             .padding(.horizontal, 24)
         }
@@ -74,6 +79,11 @@ struct AuthView: View {
         busy = true
         defer { busy = false }
         message = ""
+        if account.isSandbox {
+            // Any email and any code will do
+            if codeSent { account.signedIn = true } else { withAnimation { codeSent = true } }
+            return
+        }
         do {
             if codeSent {
                 try await supabase.auth.verifyOTP(

@@ -4,6 +4,9 @@ import SwiftUI
 struct LatchApp: App {
     @State private var account = Account()
     @State private var blocker = Blocker()
+    #if DEBUG
+    @AppStorage(Sandbox.key) private var sandbox = false
+    #endif
 
     var body: some Scene {
         WindowGroup {
@@ -22,9 +25,18 @@ struct LatchApp: App {
             .tint(blocker.isBlocking ? Theme.mist : Theme.ink)
             .background((blocker.isBlocking ? Theme.ink : Theme.mist).ignoresSafeArea())
             .preferredColorScheme(blocker.isBlocking ? .dark : .light)
+            #if DEBUG
+            .overlay(alignment: .top) {
+                if account.isSandbox { SandboxBar() }
+            }
+            .onChange(of: sandbox) {
+                account = Account()
+                blocker = Blocker()
+            }
+            #endif
             .environment(account)
             .environment(blocker)
-            .task { await account.watch() }
+            .task(id: account.isSandbox) { await account.watch() }
         }
     }
 }

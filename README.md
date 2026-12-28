@@ -38,6 +38,9 @@ only stores its hash.
 3. Request the Family Controls distribution entitlement from Apple now.
    You can build to your own phone without it, but you cannot ship.
 
+To look at the screens without signing up, run a debug build and press "Open sandbox".
+It uses a pretend account, tag and apps. Release builds do not have it.
+
 ## Shipping orders
 Orders with status `paid` need a tag mailed. Set them to `shipped` afterwards.
 

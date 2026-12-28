@@ -5,6 +5,9 @@ struct ClaimView: View {
     @Environment(Account.self) private var account
     @State private var scanner = TagScanner()
     @State private var message = ""
+    #if DEBUG
+    @State private var pretendScan = false
+    #endif
 
     var body: some View {
         VStack(spacing: 16) {
@@ -27,13 +30,27 @@ struct ClaimView: View {
             Link("I need a tag", destination: storeURL)
                 .fontWeight(.semibold)
                 .frame(minHeight: 44)
-            Button("Sign out") { Task { try? await supabase.auth.signOut() } }
+            Button("Sign out") { Task { await account.signOut() } }
                 .frame(minHeight: 44)
+            #if DEBUG
+            SandboxButton()
+            #endif
         }
         .padding(24)
+        #if DEBUG
+        .sheet(isPresented: $pretendScan) {
+            SandboxScan { token in Task { await claim(token) } }
+        }
+        #endif
     }
 
     private func scan() {
+        #if DEBUG
+        if account.isSandbox {
+            pretendScan = true
+            return
+        }
+        #endif
         guard TagScanner.available else {
             message = "This device cannot scan tags."
             return

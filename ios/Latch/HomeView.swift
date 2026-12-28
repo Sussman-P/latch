@@ -11,6 +11,10 @@ struct HomeView: View {
     @State private var confirmDelete = false
     @State private var confirmEmergency = false
     @State private var message = ""
+    #if DEBUG
+    @State private var pretendScan = false
+    @State private var pretendPick = false
+    #endif
 
     var body: some View {
         @Bindable var blocker = blocker
@@ -76,12 +80,19 @@ struct HomeView: View {
         } message: {
             Text("You get one a month.")
         }
+        #if DEBUG
+        .sheet(isPresented: $pretendScan) { SandboxScan(onToken: use) }
+        .sheet(isPresented: $pretendPick) { SandboxPicker() }
+        #endif
     }
 
     private var accountMenu: some View {
         Menu {
-            Button("Sign out") { Task { try? await supabase.auth.signOut() } }
+            Button("Sign out") { Task { await account.signOut() } }
             Button("Delete account", role: .destructive) { confirmDelete = true }
+            #if DEBUG
+            SandboxButton()
+            #endif
         } label: {
             Image(systemName: "person.crop.circle")
                 .font(.title2)
@@ -103,21 +114,35 @@ struct HomeView: View {
     }
 
     private func scan() {
+        #if DEBUG
+        if account.isSandbox {
+            pretendScan = true
+            return
+        }
+        #endif
         guard TagScanner.available else {
             message = "This device cannot scan tags."
             return
         }
-        scanner.scan { token in
-            guard account.owns(token: token) else {
-                message = "That is not your tag."
-                return
-            }
-            message = ""
-            animate { blocker.toggle() }
+        scanner.scan { use($0) }
+    }
+
+    private func use(_ token: String) {
+        guard account.owns(token: token) else {
+            message = "That is not your tag."
+            return
         }
+        message = ""
+        animate { blocker.toggle() }
     }
 
     private func choose() async {
+        #if DEBUG
+        if account.isSandbox {
+            pretendPick = true
+            return
+        }
+        #endif
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             message = ""

@@ -7,6 +7,11 @@ final class Blocker {
     private let store = ManagedSettingsStore()
     private let defaults = UserDefaults.standard
 
+    // The sandbox never blocks real apps or saves anything
+    static let sandboxApps: Set<String> = ["Games", "News", "Photos", "Shop", "Social", "Video"]
+    let isSandbox = Sandbox.isOn
+    var pretendApps = Blocker.sandboxApps
+
     var selection = FamilyActivitySelection() {
         didSet { defaults.set(try? JSONEncoder().encode(selection), forKey: "selection") }
     }
@@ -22,11 +27,13 @@ final class Blocker {
     }
 
     var nothingPicked: Bool {
-        selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty
+        if isSandbox { return pretendApps.isEmpty }
+        return selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty
             && selection.webDomainTokens.isEmpty
     }
 
     init() {
+        guard !isSandbox else { return }
         if let data = defaults.data(forKey: "selection"),
            let saved = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) {
             selection = saved
@@ -40,11 +47,15 @@ final class Blocker {
     func emergencyUnblock() {
         guard emergencyReturns == nil else { return }
         lastEmergency = .now
-        defaults.set(lastEmergency, forKey: "lastEmergency")
+        if !isSandbox { defaults.set(lastEmergency, forKey: "lastEmergency") }
         set(false)
     }
 
     private func set(_ on: Bool) {
+        guard !isSandbox else {
+            isBlocking = on
+            return
+        }
         if on {
             store.shield.applications = selection.applicationTokens
             store.shield.applicationCategories = .specific(selection.categoryTokens)
@@ -55,4 +66,13 @@ final class Blocker {
         isBlocking = on
         defaults.set(on, forKey: "isBlocking")
     }
+
+    #if DEBUG
+    func showSandbox(apps: Set<String>, blocking: Bool, emergencyUsed: Bool) {
+        guard isSandbox else { return }
+        pretendApps = apps
+        lastEmergency = emergencyUsed ? .now : nil
+        isBlocking = blocking
+    }
+    #endif
 }
