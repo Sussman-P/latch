@@ -11,7 +11,15 @@ final class Blocker {
         didSet { defaults.set(try? JSONEncoder().encode(selection), forKey: "selection") }
     }
     private(set) var isBlocking = false
-    private(set) var emergencyLeft = 5
+    private var lastEmergency: Date?
+
+    /// One emergency unblock a month. When it is used up, this is the date it comes back.
+    var emergencyReturns: Date? {
+        guard let lastEmergency,
+              let next = Calendar.current.date(byAdding: .month, value: 1, to: lastEmergency),
+              next > .now else { return nil }
+        return next
+    }
 
     var nothingPicked: Bool {
         selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty
@@ -24,15 +32,15 @@ final class Blocker {
             selection = saved
         }
         isBlocking = defaults.bool(forKey: "isBlocking")
-        emergencyLeft = defaults.object(forKey: "emergencyLeft") as? Int ?? 5
+        lastEmergency = defaults.object(forKey: "lastEmergency") as? Date
     }
 
     func toggle() { set(!isBlocking) }
 
     func emergencyUnblock() {
-        guard emergencyLeft > 0 else { return }
-        emergencyLeft -= 1
-        defaults.set(emergencyLeft, forKey: "emergencyLeft")
+        guard emergencyReturns == nil else { return }
+        lastEmergency = .now
+        defaults.set(lastEmergency, forKey: "lastEmergency")
         set(false)
     }
 

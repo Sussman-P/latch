@@ -46,9 +46,15 @@ struct HomeView: View {
 
             if blocker.isBlocking {
                 // Safety net for a lost or broken tag
-                Button("Emergency unblock, \(blocker.emergencyLeft) left") { confirmEmergency = true }
-                    .disabled(blocker.emergencyLeft == 0)
-                    .frame(minHeight: 56)
+                if let date = blocker.emergencyReturns {
+                    Text("Next emergency unblock: \(date.formatted(date: .abbreviated, time: .shortened))")
+                        .multilineTextAlignment(.center)
+                        .opacity(0.75)
+                        .frame(minHeight: 56)
+                } else {
+                    Button("Emergency unblock") { confirmEmergency = true }
+                        .frame(minHeight: 56)
+                }
             } else {
                 Button(needsApps ? "Choose apps to block" : "Change apps") { Task { await choose() } }
                     .buttonStyle(PrimaryButton())
@@ -67,6 +73,8 @@ struct HomeView: View {
         }
         .confirmationDialog("Use an emergency unblock?", isPresented: $confirmEmergency, titleVisibility: .visible) {
             Button("Unblock") { animate { blocker.emergencyUnblock() } }
+        } message: {
+            Text("You get one a month.")
         }
     }
 
