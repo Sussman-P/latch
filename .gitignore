@@ -2,3 +2,5 @@
 tags/
 *.xcodeproj
 node_modules/
+ios/Latch/Info.plist
+ios/Latch/Latch.entitlements

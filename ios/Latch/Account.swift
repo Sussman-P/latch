@@ -13,7 +13,9 @@ final class Account {
     func watch() async {
         for await (_, session) in supabase.auth.authStateChanges {
             signedIn = session != nil
-            if signedIn { await refreshTags() } else { tagHashes = [] }
+            // Never clear the cache here: losing it while blocked would stop the tag from unblocking.
+            // The next sign in replaces it.
+            if signedIn { await refreshTags() }
         }
     }
 
