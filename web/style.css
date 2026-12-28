@@ -86,6 +86,18 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .steps b { display: block; font-size: 3rem; font-weight: 300; line-height: 1; margin-bottom: 1.25rem; font-variant-numeric: lining-nums; }
 .steps p { margin-top: .4rem; }
 
+.uses { padding-block: 5rem; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+.uses .lead { margin-top: 1rem; max-width: 34rem; }
+.uses ul { list-style: none; padding: 0; margin-top: 2rem; }
+.uses li { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; align-items: center; padding-block: 2rem; }
+.uses h3 { font-size: 1.5rem; letter-spacing: -.015em; line-height: 1.2; }
+.uses h3 + p { margin-top: .4rem; max-width: 28rem; }
+.when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+.when b { font-weight: 600; }
+.day { position: relative; height: 1.5rem; margin-block: .6rem .35rem; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.day::after { content: ""; position: absolute; inset-block: 0; left: calc(var(--from) / 24 * 100%); width: calc((var(--to) - var(--from)) / 24 * 100%); background: var(--button); transition: background-color .5s; }
+.hours { display: flex; justify-content: space-between; font-size: .875rem; }
+
 .offer { --bg: var(--sun); --button: var(--ink); --button-text: var(--mist); background: var(--sun); color: var(--ink); padding-block: 5rem; }
 .offer .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
 .price { font-size: clamp(4rem, 9vw, 6.5rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; }
@@ -119,7 +131,7 @@ footer span { margin-right: auto; }
   .faq { gap: 1.5rem; }
 }
 @media (max-width: 44rem) {
-  .steps { grid-template-columns: 1fr; }
+  .steps, .uses li { grid-template-columns: 1fr; }
   .demo { gap: 1.25rem; justify-content: space-between; }
   .phone { width: 12.5rem; padding: 2rem 1rem 1.4rem; border-radius: 2.1rem; }
   .phone p { font-size: 1rem; margin-bottom: 1rem; }
