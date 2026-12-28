@@ -96,7 +96,17 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 details { border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
 summary { padding-block: 1.15rem; font-weight: 600; cursor: pointer; }
 details p { padding-bottom: 1.35rem; max-width: 36rem; }
-footer { padding-block: 2rem 3rem; font-size: 1rem; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; padding-block: 2rem 3rem; font-size: 1rem; }
+footer span { margin-right: auto; }
+
+.policy { padding-block: 2.5rem 5rem; }
+.policy > * { max-width: 40rem; }
+.policy h1 { margin-bottom: 1rem; }
+.policy h2 { font-size: 1.5rem; margin-top: 2.5rem; }
+.policy p, .policy ul, .policy ol { margin-top: .75rem; }
+.policy ul, .policy ol { padding-left: 1.25rem; }
+.policy li { margin-top: .4rem; }
+.policy a { overflow-wrap: anywhere; }
 
 .thanks { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 2rem; text-align: center; }
 .thanks .disc { --s: 8.5rem; }
