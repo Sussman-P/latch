@@ -1,12 +1,7 @@
 import Stripe from "npm:stripe@23";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { db } from "../_shared/db.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
-const db = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-);
-
 Deno.serve(async (req) => {
   let event: Stripe.Event;
   try {
