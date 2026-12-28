@@ -8,4 +8,4 @@ let supabase = SupabaseClient(
     // Keep people signed in when the app opens with no internet
     options: SupabaseClientOptions(auth: .init(emitLocalSessionAsInitialSession: true))
 )
-let storeURL = URL(string: "https://yoursite.example")!
+let storeURL = URL(string: "https://latchtag.pages.dev")!
